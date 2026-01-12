@@ -223,11 +223,13 @@ $(document).ready(() => {
     }
 
     const count =
-      action === 'clean' ? (cleanAll ? 'all failed' : 1000) : data.jobs.length;
+      action === 'clean' ? (cleanAll ? 'all failed' : 1000) :
+      action === 'retryStalled' ? 'all stalled' : data.jobs.length;
 
+    const actionLabel = action === 'retryStalled' ? 'Retry stalled' : capitalize(action);
     const r = window.confirm(
-      `${capitalize(action)} ${count} ${
-        cleanAll ? 'jobs' : count > 1 ? 'jobs' : 'job'
+      `${actionLabel} ${count} ${
+        cleanAll || action === 'retryStalled' ? 'jobs' : count > 1 ? 'jobs' : 'job'
       } in queue "${queueHost}/${queueName}"?`
     );
     if (r) {
@@ -237,6 +239,22 @@ $(document).ready(() => {
           url: `${basePath}/api/queue/${encodeURIComponent(
             queueHost
           )}/${encodeURIComponent(queueName)}/jobs/bulk`,
+          data: JSON.stringify(data),
+          contentType: 'application/json',
+        })
+          .done(() => {
+            window.location.reload();
+          })
+          .fail((jqXHR) => {
+            window.alert(`Request failed, check console for error.`);
+            console.error(jqXHR.responseText);
+          });
+      } else if (action === 'retryStalled') {
+        $.ajax({
+          method: 'PATCH',
+          url: `${basePath}/api/queue/${encodeURIComponent(
+            queueHost
+          )}/${encodeURIComponent(queueName)}/stalled/job/bulk`,
           data: JSON.stringify(data),
           contentType: 'application/json',
         })

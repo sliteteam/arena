@@ -62,6 +62,14 @@
       Clean All Failed Jobs
     </button>
     {{/eq}}
+    {{#eq state "active"}}
+    {{#unless disableRetryStalled}}
+    <button type="button" data-action="retryStalled" data-retry-all="true" data-queue-name="{{ queueName }}" data-queue-host="{{ queueHost }}"
+      data-queue-state="{{ state }}" class="js-bulk-action btn btn-warning">
+      Retry All Stalled Jobs
+    </button>
+    {{/unless}}
+    {{/eq}}
     {{#unless disableRetry}}
     <button type="button" data-action="retry" data-queue-name="{{ queueName }}" data-queue-host="{{ queueHost }}"
       data-queue-state="{{ state }}" class="js-bulk-action btn btn-success">
