@@ -158,6 +158,7 @@ async function _html(req, res) {
     state === 'completed' ||
     !queue.IS_BULL
   );
+  const disableRetryStalled = queue.IS_BEE;
 
   return res.render('dashboard/templates/queueJobsByState', {
     basePath,
@@ -172,6 +173,7 @@ async function _html(req, res) {
     disableClean,
     disablePromote,
     disableRetry,
+    disableRetryStalled,
     currentPage: page,
     hasFlows: Flows.hasFlows(),
     pages,

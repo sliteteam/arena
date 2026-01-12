@@ -12,6 +12,7 @@ const bulkJobsClean = require('./bulkJobsClean');
 const bulkJobsPromote = require('./bulkJobsPromote');
 const bulkJobsRemove = require('./bulkJobsRemove');
 const bulkJobsRetry = require('./bulkJobsRetry');
+const bulkJobsRetryStalled = require('./bulkJobsRetryStalled');
 const queuePause = require('./queuePause');
 const queueResume = require('./queueResume');
 
@@ -20,6 +21,7 @@ router.post('/flow/:flowHost/:connectionName/flow', addFlow);
 router.get('/flow/:flowHost/:connectionName/flow', getFlow);
 router.post('/queue/:queueHost/:queueName/job/bulk', bulkJobsRemove);
 router.patch('/queue/:queueHost/:queueName/job/bulk', bulkJobsRetry);
+router.patch('/queue/:queueHost/:queueName/stalled/job/bulk', bulkJobsRetryStalled);
 router.patch('/queue/:queueHost/:queueName/delayed/job/bulk', bulkJobsPromote);
 router.patch('/queue/:queueHost/:queueName/delayed/job/:id', jobPromote);
 router.delete(

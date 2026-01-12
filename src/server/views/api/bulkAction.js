@@ -1,6 +1,6 @@
 const _ = require('lodash');
 
-const ACTIONS = ['clean', 'remove', 'retry', 'promote'];
+const ACTIONS = ['clean', 'remove', 'retry', 'promote', 'retryStalled'];
 
 function bulkAction(action) {
   return async function handler(req, res) {
@@ -46,6 +46,16 @@ function bulkAction(action) {
         } else {
           // Clean 1000 jobs of the current state
           await queue.clean(1000, queueState);
+        }
+        return res.sendStatus(200);
+      } else if (action === 'retryStalled') {
+        // Get all stalled jobs and reschedule them with the same params
+        const stalledJobs = await queue.getJobs(['stalled']);
+        if (stalledJobs && stalledJobs.length > 0) {
+          const reschedulePromises = stalledJobs
+            .filter((job) => job)
+            .map((job) => Queues.set(queue, job.data, job.name));
+          await Promise.all(reschedulePromises);
         }
         return res.sendStatus(200);
       }
